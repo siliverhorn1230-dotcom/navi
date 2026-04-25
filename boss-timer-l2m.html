@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔ Time Boss L2M</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: rgba(255,255,255,0.07);
+    --accent: #e8a020;
+    --accent2: #c0392b;
+    --green: #1a9e6e;
+    --green-bg: rgba(26,158,110,0.12);
+    --red: #e05252;
+    --red-bg: rgba(224,82,82,0.12);
+    --amber: #e8a020;
+    --amber-bg: rgba(232,160,32,0.12);
+    --text: #e8e6e0;
+    --muted: #7a7f8e;
+    --font-display: 'Rajdhani', sans-serif;
+    --font-body: 'Noto Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,160,32,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,160,32,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #e8a020, #c05010);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .logo-text h1 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .logo-text p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .clock-block {
+    text-align: right;
+  }
+
+  .clock {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 3px;
+    line-height: 1;
+  }
+
+  .clock-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .stat-card .val {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .stat-card .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .stat-card.soon .val { color: var(--red); }
+  .stat-card.total .val { color: var(--accent); }
+  .stat-card.rate100 .val { color: var(--green); }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    align-items: center;
+  }
+
+  .filter-btn {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .filter-btn:hover { border-color: rgba(232,160,32,0.3); color: var(--text); }
+  .filter-btn.active { background: var(--amber-bg); border-color: rgba(232,160,32,0.5); color: var(--amber); }
+  .filter-btn.f-soon.active { background: var(--red-bg); border-color: rgba(224,82,82,0.5); color: var(--red); }
+  .filter-btn.f-100.active { background: var(--green-bg); border-color: rgba(26,158,110,0.5); color: var(--green); }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 160px;
+    max-width: 260px;
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13px;
+    padding: 7px 12px 7px 32px;
+    outline: none;
+    font-family: var(--font-body);
+    transition: border-color 0.15s;
+  }
+
+  .search-wrap input:focus { border-color: rgba(232,160,32,0.4); }
+  .search-wrap input::placeholder { color: var(--muted); }
+
+  .search-wrap::before {
+    content: '⚲';
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  /* Sort */
+  .sort-wrap select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 7px 10px;
+    outline: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+  }
+
+  /* Table */
+  .table-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 11px 14px;
+    text-align: left;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody tr.row-soon { border-left: 3px solid var(--red); }
+
+  td {
+    padding: 11px 14px;
+    font-size: 13.5px;
+    vertical-align: middle;
+  }
+
+  .boss-name {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  .boss-loc {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .rate-badge {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 3px 10px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+
+  .rate-100 { background: var(--green-bg); color: var(--green); border: 1px solid rgba(26,158,110,0.3); }
+  .rate-50  { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(232,160,32,0.3); }
+  .rate-33  { background: rgba(100,100,100,0.15); color: #aaa; border: 1px solid rgba(150,150,150,0.2); }
+
+  .time-val {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  .respawn-time {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+
+  .respawn-time.soon { color: var(--red); }
+  .respawn-time.near { color: var(--amber); }
+  .respawn-time.ok   { color: var(--green); }
+  .respawn-time.far  { color: var(--muted); }
+
+  .countdown-pill {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .cd-soon { background: var(--red-bg); color: var(--red); border: 1px solid rgba(224,82,82,0.3); }
+  .cd-near { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(232,160,32,0.3); }
+  .cd-ok   { background: var(--green-bg); color: var(--green); border: 1px solid rgba(26,158,110,0.3); }
+  .cd-far  { background: rgba(100,100,100,0.1); color: var(--muted); border: 1px solid rgba(150,150,150,0.15); }
+
+  .no-results {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Alert banner */
+  .alert-banner {
+    display: none;
+    background: var(--red-bg);
+    border: 1px solid rgba(224,82,82,0.3);
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 1rem;
+    color: var(--red);
+    font-size: 13px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    animation: pulse-border 2s infinite;
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { border-color: rgba(224,82,82,0.3); }
+    50% { border-color: rgba(224,82,82,0.7); }
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .clock { font-size: 28px; }
+    th:nth-child(3), td:nth-child(3) { display: none; }
+    thead th { font-size: 10px; padding: 8px 10px; }
+    td { padding: 9px 10px; }
+    .boss-name { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚔</div>
+      <div class="logo-text">
+        <h1>TIME BOSS</h1>
+        <p>Lineage 2M — Cập nhật tự động</p>
+      </div>
+    </div>
+    <div class="clock-block">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="clock-label">Giờ hiện tại</div>
+    </div>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-card soon">
+      <div class="val" id="stat-soon">0</div>
+      <div class="lbl">Sắp xuất hiện (&lt;30p)</div>
+    </div>
+    <div class="stat-card total">
+      <div class="val" id="stat-total">43</div>
+      <div class="lbl">Tổng số boss</div>
+    </div>
+    <div class="stat-card rate100">
+      <div class="val" id="stat-100">22</div>
+      <div class="lbl">Boss 100% drop</div>
+    </div>
+    <div class="stat-card" style="border-color:rgba(232,160,32,0.2);">
+      <div class="val" style="color:var(--accent)" id="stat-next">--:--</div>
+      <div class="lbl">Boss tiếp theo</div>
+    </div>
+  </div>
+
+  <div id="alert-banner" class="alert-banner"></div>
+
+  <div class="controls">
+    <button class="filter-btn active" onclick="setFilter('all',this)">Tất cả</button>
+    <button class="filter-btn f-soon" onclick="setFilter('soon',this)">🔴 Sắp ra</button>
+    <button class="filter-btn f-100" onclick="setFilter('100',this)">100%</button>
+    <button class="filter-btn" onclick="setFilter('50',this)">50%</button>
+    <button class="filter-btn" onclick="setFilter('33',this)">33%</button>
+    <div class="search-wrap">
+      <input type="text" placeholder="Tìm boss..." oninput="setSearch(this.value)" />
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Boss / Địa điểm</th>
+          <th>Tỉ lệ</th>
+          <th>Delay</th>
+          <th>Dead time</th>
+          <th>Respawn</th>
+          <th>Còn lại</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="no-results" id="no-results" style="display:none;">Không tìm thấy boss nào phù hợp.</div>
+    <div class="footer-bar">
+      <span id="count-label">Đang tải...</span>
+      <span>Nguồn dữ liệu: Google Sheet L2M</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const BOSSES = [
+  {name:"Harp",loc:"",rate:33,delay:20,dead:"10:34",respawn:"06:34"},
+  {name:"Pan Narod",loc:"Vườn Gorgon",rate:50,delay:5,dead:"06:08",respawn:"11:08"},
+  {name:"Enkura",loc:"Đồng cỏ Dion",rate:50,delay:6,dead:"05:28",respawn:"11:28"},
+  {name:"Tempest",loc:"Nhà xác",rate:50,delay:6,dead:"05:28",respawn:"11:28"},
+  {name:"Felis",loc:"Tổ ong",rate:50,delay:3,dead:"08:33",respawn:"11:33"},
+  {name:"Core Susceptor",loc:"Tháp Cruma T7",rate:33,delay:10,dead:"01:45",respawn:"11:45"},
+  {name:"Glaki",loc:"Bồn Địa Tĩnh Mịch",rate:100,delay:8,dead:"03:52",respawn:"11:52"},
+  {name:"Basila",loc:"Phía Nam hoang mạc",rate:50,delay:4,dead:"08:04",respawn:"12:04"},
+  {name:"Flint",loc:"Nghĩa trang",rate:33,delay:5,dead:"07:36",respawn:"12:36"},
+  {name:"Tromba",loc:"Đầm Lầy Máu",rate:50,delay:7,dead:"06:07",respawn:"13:07"},
+  {name:"Stonegeist",loc:"Vết tích khổng nhân",rate:100,delay:7,dead:"06:11",respawn:"13:11"},
+  {name:"Kelsus",loc:"Phế Tích Tuyệt Vọng",rate:50,delay:10,dead:"03:29",respawn:"13:29"},
+  {name:"Hysilome",loc:"Bình nguyên giao tranh",rate:50,delay:6,dead:"07:34",respawn:"13:34"},
+  {name:"Quái đột biến Cruma",loc:"Đầm Cruma",rate:100,delay:8,dead:"05:34",respawn:"13:34"},
+  {name:"Black Lily",loc:"Hành lang tử thần",rate:100,delay:12,dead:"01:36",respawn:"13:36"},
+  {name:"Corun",loc:"Tháp ngà 2",rate:100,delay:12,dead:"01:39",respawn:"13:39"},
+  {name:"Ant Queen",loc:"Hang Kiến T3",rate:33,delay:6,dead:"07:41",respawn:"13:41"},
+  {name:"Randor",loc:"Bình Nguyên Lãng Quên",rate:100,delay:9,dead:"04:44",respawn:"13:44"},
+  {name:"Chertuba",loc:"Trại lính Chertuba",rate:50,delay:6,dead:"08:04",respawn:"14:04"},
+  {name:"Matura",loc:"Trại cướp bóc",rate:50,delay:6,dead:"08:04",respawn:"14:04"},
+  {name:"Breka",loc:"Hang ổ Breka",rate:50,delay:6,dead:"08:05",respawn:"14:05"},
+  {name:"Talkin",loc:"Bộ lạc Thằn lằn Leto",rate:33,delay:8,dead:"06:28",respawn:"14:28"},
+  {name:"Gahareth",loc:"",rate:50,delay:9,dead:"05:30",respawn:"14:30"},
+  {name:"Samuel",loc:"Tháp Ngà 3",rate:100,delay:12,dead:"03:52",respawn:"15:52"},
+  {name:"Timitris",loc:"Vùng đất Floran",rate:100,delay:8,dead:"08:05",respawn:"16:05"},
+  {name:"Medusa",loc:"Vườn Medusa",rate:100,delay:10,dead:"06:05",respawn:"16:05"},
+  {name:"Talakin",loc:"Căn cứ phiến loạn",rate:100,delay:10,dead:"06:06",respawn:"16:06"},
+  {name:"Sarka",loc:"Lãnh địa Delu",rate:100,delay:10,dead:"06:06",respawn:"16:06"},
+  {name:"Cruma ô uế",loc:"T3",rate:100,delay:8,dead:"08:14",respawn:"16:14"},
+  {name:"Timiniel",loc:"Oren 2",rate:100,delay:8,dead:"08:14",respawn:"16:14"},
+  {name:"Katan",loc:"Cruma T6",rate:100,delay:10,dead:"06:14",respawn:"16:14"},
+  {name:"Behemoth",loc:"Phía Bắc Hang Rồng",rate:100,delay:9,dead:"08:13",respawn:"17:13"},
+  {name:"Selu",loc:"Tế đàn-Tiền đồn",rate:33,delay:12,dead:"05:29",respawn:"17:29"},
+  {name:"Balbo",loc:"Núi sơn tặc",rate:50,delay:12,dead:"05:31",respawn:"17:31"},
+  {name:"Lepiro",loc:"Khu phát tán bào tử",rate:50,delay:7,dead:"10:39",respawn:"17:39"},
+  {name:"Mirror",loc:"Gương lãng quên",rate:100,delay:11,dead:"07:45",respawn:"18:45"},
+  {name:"Cabrio",loc:"Nghĩa trang quốc gia",rate:50,delay:12,dead:"07:43",respawn:"19:43"},
+  {name:"Quái thú rồng (DB)",loc:"Antharas T6",rate:33,delay:12,dead:"07:55",respawn:"19:55"},
+  {name:"Pan Dra'eed",loc:"Đồi Dion",rate:100,delay:12,dead:"08:02",respawn:"20:02"},
+  {name:"Saban",loc:"Hang kiến 2",rate:100,delay:12,dead:"08:08",respawn:"20:08"},
+  {name:"Orfen",loc:"Khu phát tán bào tử",rate:33,delay:24,dead:"20:45",respawn:"20:45"},
+  {name:"Tinh Linh (ORC)",loc:"",rate:33,delay:24,dead:"21:29",respawn:"21:29"},
+  {name:"Andras",loc:"Vùng đất đồ sát",rate:50,delay:15,dead:"07:38",respawn:"22:38"},
+];
+
+let currentFilter = 'all';
+let currentSearch = '';
+
+function timeToMins(t) {
+  const [h,m] = t.split(':').map(Number);
+  return h*60+m;
+}
+
+function nowMins() {
+  const n = new Date();
+  return n.getHours()*60 + n.getMinutes() + n.getSeconds()/60;
+}
+
+function diffMins(respawn) {
+  let d = timeToMins(respawn) - nowMins();
+  if (d < 0) d += 1440;
+  return d;
+}
+
+function formatCountdown(diff) {
+  const h = Math.floor(diff/60);
+  const m = Math.floor(diff%60);
+  if (h>0) return h+'g '+m+'p';
+  return m+' phút';
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function setSearch(v) {
+  currentSearch = v.toLowerCase();
+  render();
+}
+
+function render() {
+  const now = nowMins();
+  let filtered = BOSSES.filter(b => {
+    if (currentSearch && !b.name.toLowerCase().includes(currentSearch) && !b.loc.toLowerCase().includes(currentSearch)) return false;
+    if (currentFilter==='100' && b.rate!==100) return false;
+    if (currentFilter==='50'  && b.rate!==50)  return false;
+    if (currentFilter==='33'  && b.rate!==33)  return false;
+    if (currentFilter==='soon') { if (diffMins(b.respawn) > 30) return false; }
+    return true;
+  });
+
+  filtered.sort((a,b) => diffMins(a.respawn) - diffMins(b.respawn));
+
+  // Stats
+  const soonCount = BOSSES.filter(b => diffMins(b.respawn) <= 30).length;
+  document.getElementById('stat-soon').textContent = soonCount;
+
+  // Next boss
+  const sorted = [...BOSSES].sort((a,b)=>diffMins(a.respawn)-diffMins(b.respawn));
+  if (sorted.length) document.getElementById('stat-next').textContent = sorted[0].respawn;
+
+  // Alert
+  const banner = document.getElementById('alert-banner');
+  const soonBosses = BOSSES.filter(b=>diffMins(b.respawn)<=10);
+  if (soonBosses.length > 0) {
+    banner.style.display = 'block';
+    banner.textContent = '⚠ BOSS SẮP XUẤT HIỆN: ' + soonBosses.map(b=>b.name+' ('+b.respawn+')').join(' | ');
+  } else {
+    banner.style.display = 'none';
+  }
+
+  const tbody = document.getElementById('tbody');
+  const noRes = document.getElementById('no-results');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    noRes.style.display = 'block';
+  } else {
+    noRes.style.display = 'none';
+    tbody.innerHTML = filtered.map(b => {
+      const diff = diffMins(b.respawn);
+      const isSoon = diff <= 30;
+      const isNear = diff <= 60;
+      const rtClass = isSoon ? 'soon' : isNear ? 'near' : diff < 180 ? 'ok' : 'far';
+      const cdClass = isSoon ? 'cd-soon' : isNear ? 'cd-near' : diff < 180 ? 'cd-ok' : 'cd-far';
+      const rateCls = b.rate===100 ? 'rate-100' : b.rate===50 ? 'rate-50' : 'rate-33';
+      return `<tr class="${isSoon?'row-soon':''}">
+        <td>
+          <div class="boss-name">${b.name}</div>
+          ${b.loc?`<div class="boss-loc">${b.loc}</div>`:''}
+        </td>
+        <td><span class="rate-badge ${rateCls}">${b.rate}%</span></td>
+        <td><span class="time-val">${b.delay}p</span></td>
+        <td><span class="time-val">${b.dead}</span></td>
+        <td><span class="respawn-time ${rtClass}">${b.respawn}</span></td>
+        <td><span class="countdown-pill ${cdClass}">${formatCountdown(diff)}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('count-label').textContent = filtered.length + ' / ' + BOSSES.length + ' boss';
+}
+
+function updateClock() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0')+':'+
+    String(n.getMinutes()).padStart(2,'0')+':'+
+    String(n.getSeconds()).padStart(2,'0');
+}
+
+render();
+updateClock();
+setInterval(()=>{ render(); }, 30000);
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
